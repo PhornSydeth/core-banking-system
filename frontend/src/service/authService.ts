@@ -118,7 +118,7 @@ export const AuthService={
             const response=await ApiClient.post(`/transactions/deposit`,{
                 accountNumber,
                 amount
-            });
+            },{ withCredentials: true });
             return response.data;
           }catch(error:any){
                 throw error.response?.data || "Deposit failed";
@@ -126,7 +126,7 @@ export const AuthService={
     },
     getAccountByNumber:async(accountNumber:string):Promise<AccountResponse>=>{
         try{
-            const response=await ApiClient.get(`/accounts/${accountNumber}`);
+            const response=await ApiClient.get(`/accounts/${accountNumber}`, { withCredentials: true });
             return response.data;
 
         }catch(error:any){
