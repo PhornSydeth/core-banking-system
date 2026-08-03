@@ -2,7 +2,11 @@ import React from "react";
 import { Navigate, Outlet } from "react-router";
 import { useAuth } from "../context/AuthContext.tsx";
 
-const ProtectedRoute: React.FC = () => {
+interface ProtectedRouteProps {
+    adminOnly?: boolean;
+}
+
+const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ adminOnly = false }) => {
     // @ts-ignore
     const { user, loading } = useAuth();
 
@@ -18,7 +22,15 @@ const ProtectedRoute: React.FC = () => {
         return <Navigate to="/login" replace />;
     }
 
+    if (adminOnly) {
+        const isAdmin = user.roles?.some((r: string) => r.includes("ADMIN"));
+        if (!isAdmin) {
+            return <Navigate to="/dashboard" replace />;
+        }
+    }
+
     return <Outlet />;
 };
 
 export default ProtectedRoute;
+

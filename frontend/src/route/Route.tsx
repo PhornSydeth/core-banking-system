@@ -4,6 +4,7 @@ import Home from "../page/Home.tsx";
 import RegisterForm from "../features/register.tsx";
 import Login from "../features/Login.tsx";
 import Dashboard from "../page/Dashboard.tsx";
+import AdminDashboard from "../page/AdminDashboard.tsx";
 import Transactions from "../page/Transactions.tsx";
 import CurrencyPair from "../page/CurrencyPair.tsx";
 import AboutUs from "../page/AboutUs.tsx";
@@ -27,10 +28,15 @@ const AppRouter: React.FC = () => {
                 <Route path="/register" element={<RegisterForm />} />
             </Route>
 
-            {/* Private Routes - Only accessible when logged in */}
+            {/* Private User Routes - Only accessible when logged in */}
             <Route element={<ProtectedRoute />}>
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/transactions" element={<Transactions />} />
+            </Route>
+
+            {/* Admin Routes - Only accessible when logged in with ADMIN role */}
+            <Route element={<ProtectedRoute adminOnly />}>
+                <Route path="/admin" element={<AdminDashboard />} />
             </Route>
 
             {/* 404 Route */}
@@ -40,3 +46,4 @@ const AppRouter: React.FC = () => {
 };
 
 export default AppRouter;
+

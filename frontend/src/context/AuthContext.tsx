@@ -7,7 +7,8 @@ interface AUthUser{
     userId: string;
     username:string,
     email:string,
-    verified:boolean
+    verified:boolean;
+    roles?: string[];
 }
 //2. Define what the context provider to componets
 interface  AuthContextType{

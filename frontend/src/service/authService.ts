@@ -133,5 +133,23 @@ export const AuthService={
             throw error.response?.data || "Failed to fetch account details";
         }
 
+    },
+    getAllUsers: async (): Promise<AdminUserResponse[]> => {
+        try {
+            const response = await ApiClient.get("/api/v1/admin/users", { withCredentials: true });
+            return response.data;
+        } catch (error: any) {
+            throw error.response?.data || "Failed to fetch users list";
+        }
     }
+}
+
+export interface AdminUserResponse {
+    id: string;
+    username: string;
+    email: string;
+    isVerified: boolean;
+    verificationStatus: string;
+    roles: string[];
+    createdAt: string;
 }
