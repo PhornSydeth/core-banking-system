@@ -252,7 +252,7 @@ public class AuthService {
             int maxAge) {
 
         String cookie = String.format(
-                "%s=%s; Max-Age=%d; Path=/; HttpOnly; SameSite=Lax",
+                "%s=%s; Max-Age=%d; Path=/; HttpOnly; SameSite=None;Secure=true",
                 name,
                 value,
                 maxAge);
