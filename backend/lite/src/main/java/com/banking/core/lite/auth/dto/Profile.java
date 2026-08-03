@@ -1,6 +1,7 @@
 package com.banking.core.lite.auth.dto;
 
 import lombok.*;
+import java.util.Set;
 import java.util.UUID;
 
 @Data
@@ -11,4 +12,6 @@ public class Profile{
     private String username;
     private String email;
     private boolean isVerified;
+    private Set<String> roles;
 }
+

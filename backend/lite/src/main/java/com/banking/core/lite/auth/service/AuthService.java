@@ -320,4 +320,11 @@ public class AuthService {
         response.addCookie(cookie);
     }
 
+    public List<UserResponse> getAllUser() {
+        return userRepository.findAll().stream()
+                .map(UserResponse::fromEntity)
+                .toList();
+    }
+
 }
+
