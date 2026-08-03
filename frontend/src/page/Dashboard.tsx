@@ -19,23 +19,25 @@ const Dashboard: React.FC = () => {
     const [isDepositModalOpen, setIsDepositModalOpen] = useState(false);
     const [selectedAccount, setSelectedAccount] = useState<string | null>(null);
 
+    const refreshAccountData = async () => {
+        if (!user || !user.userId) return;
+
+        setAccountsLoading(true);
+        try {
+            const data = await AuthService.getAccountsByUserId(user.userId);
+            setAccounts(data);
+            setAccountsError(null);
+        } catch (error) {
+            setAccountsError(extractErrorMessage(error, "Failed to load accounts"));
+            console.error("Error fetching accounts:", error);
+        } finally {
+            setAccountsLoading(false);
+        }
+    };
+
     useEffect(() => {
         if (user && user.userId) {
-            const fetchAccounts = async () => {
-                setAccountsLoading(true);
-                try {
-                    const data = await AuthService.getAccountsByUserId(user.userId);
-                    setAccounts(data);
-                    setAccountsError(null);
-                } catch (error) {
-                    setAccountsError(extractErrorMessage(error, "Failed to load accounts"));
-                    console.error("Error fetching accounts:", error);
-                }
-                finally {
-                    setAccountsLoading(false);
-                }
-            };
-            fetchAccounts();
+            refreshAccountData();
         }
     }, [user]);
 
@@ -222,20 +224,10 @@ const Dashboard: React.FC = () => {
                 <DepositModal
                     isOpen={isDepositModalOpen}
                     onClose={() => setIsDepositModalOpen(false)}
-                    onSuccess={() => {
+                    onSuccess={async () => {
                         setIsDepositModalOpen(false);
-                        // Refresh accounts after successful deposit
-                        if (user && user.userId) {
-                            const fetchAccounts = async () => {
-                                try {
-                                    const data = await AuthService.getAccountsByUserId(user.userId);
-                                    setAccounts(data);
-                                } catch (error) {
-                                    console.error("Error refreshing accounts:", extractErrorMessage(error));
-                                }
-                            };
-                            fetchAccounts();
-                        }
+                        await refreshAccountData();
+                        navigate("/transactions", { replace: true });
                     }}
                 />
 
@@ -248,21 +240,11 @@ const Dashboard: React.FC = () => {
                             setIsTransferModalOpen(false);
                             setSelectedAccount(null);
                         }}
-                        onSuccess={() => {
+                        onSuccess={async () => {
                             setIsTransferModalOpen(false);
                             setSelectedAccount(null);
-                            // Refresh accounts after successful transfer
-                            if (user && user.userId) {
-                                const fetchAccounts = async () => {
-                                    try {
-                                        const data = await AuthService.getAccountsByUserId(user.userId);
-                                        setAccounts(data);
-                                    } catch (error) {
-                                        console.error("Error refreshing accounts:", extractErrorMessage(error));
-                                    }
-                                };
-                                fetchAccounts();
-                            }
+                            await refreshAccountData();
+                            navigate("/transactions", { replace: true });
                         }}
                     />
                 )}

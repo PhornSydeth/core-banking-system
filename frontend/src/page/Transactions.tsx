@@ -25,7 +25,7 @@ const Transactions: React.FC = () => {
                     const [accountsData, transactionsData] = await Promise.all([
                         AuthService.getAccountsByUserId(user.userId),
                         AuthService.getTransactionsByUserId(user.userId)
-                    ]);
+                    ],);
                     
                     setAccounts(accountsData);
                     
