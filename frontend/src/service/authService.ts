@@ -38,7 +38,7 @@ export interface TransactionResponse {
 export const AuthService={
     register: async (data:RegisterRequest)=>{
         try {
-            const response = await ApiClient.post("/api/v1/register", data);
+            const response = await ApiClient.post("/api/v1/register", data, { withCredentials: true });
             return response.data;
         }catch (error :any){
             throw error.response?.data || "Register failed";
@@ -46,7 +46,7 @@ export const AuthService={
     },
     login: async (data:LoginRequest)=>{
         try {
-            const response = await ApiClient.post("/api/v1/login", data);
+            const response = await ApiClient.post("/api/v1/login", data, { withCredentials: true });
             return response.data;
         }catch (error :any){
             throw error.response?.data || "Login failed";
@@ -54,7 +54,7 @@ export const AuthService={
     },
     getCurrentUser: async ()=>{
         try{
-            const response=await ApiClient.get("/test/me")
+            const response=await ApiClient.get("/test/me", { withCredentials: true });
             return response.data;
         }catch(error:any){
             throw error.response?.data || "Unable to get current user";
@@ -62,7 +62,7 @@ export const AuthService={
 },
     logout:async()=>{
         try{
-            const resposne=await ApiClient.post("/api/v1/logout");
+            const resposne=await ApiClient.post("/api/v1/logout", { withCredentials: true });
             return resposne.data;
 
         }catch(error:any){
@@ -71,7 +71,7 @@ export const AuthService={
     },
     sendOtp: async (email: string) => {
         try {
-            const response = await ApiClient.post("/api/v1/sendOtp", { email });
+            const response = await ApiClient.post("/api/v1/sendOtp", { email }, { withCredentials: true });
             return response.data;
         } catch (error: any) {
             throw error.response?.data || "Failed to send OTP";
@@ -79,7 +79,7 @@ export const AuthService={
     },
     verifyOtp: async (email: string, otp: string) => {
         try {
-            const response = await ApiClient.post("/api/v1/verify", { email, otp });
+            const response = await ApiClient.post("/api/v1/verify", { email, otp }, { withCredentials: true });
             return response.data;
         } catch (error: any) {
             throw error.response?.data || "OTP verification failed";
@@ -87,7 +87,7 @@ export const AuthService={
     },
     getAccountsByUserId: async (userId: string): Promise<AccountResponse[]> => {
         try {
-            const response = await ApiClient.get(`/accounts/user/${userId}`);
+            const response = await ApiClient.get(`/accounts/user/${userId}`, { withCredentials: true });
             return response.data;
         } catch (error: any) {
             throw error.response?.data || "Failed to fetch accounts";
@@ -95,7 +95,7 @@ export const AuthService={
     },
     getTransactionsByUserId: async (userId: string): Promise<TransactionResponse[]> => {
         try {
-            const response = await ApiClient.get(`/transactions/user/${userId}`);
+            const response = await ApiClient.get(`/transactions/user/${userId}`, { withCredentials: true });
             return response.data;
         } catch (error: any) {
             throw error.response?.data || "Failed to fetch transactions";
@@ -107,7 +107,7 @@ export const AuthService={
                 fromAccount,
                 toAccount,
                 amount
-            });
+            }, { withCredentials: true });
             return response.data;
         } catch (error: any) {
             throw error.response?.data || "Transfer failed";
