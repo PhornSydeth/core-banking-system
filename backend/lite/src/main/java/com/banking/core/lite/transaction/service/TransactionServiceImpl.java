@@ -52,7 +52,7 @@ public class TransactionServiceImpl implements TransactionService {
     public void deposit(String accountNumber, BigDecimal amount) {
         validateAmount(amount);
         Account account = getAccountForUpdate(accountNumber);
-        validateUserVerified(account.getUser());
+        validateUserVerified(account.getUser(), "Unable to deposit money or Recieve Money. Please verify your account!");
         validateAccountStatus(account);
         account.setBalance(account.getBalance().add(amount));
         String txtRef=TransactionRefGenerator.generateTransactionReference();
@@ -81,7 +81,7 @@ public class TransactionServiceImpl implements TransactionService {
     public void withdraw(String accountNumber, BigDecimal amount) {
         validateAmount(amount);
         Account account = getAccountForUpdate(accountNumber);
-        validateUserVerified(account.getUser());
+        validateUserVerified(account.getUser(), "Unable to deposit money or Recieve Money. Please verify your account!");
         validateAccountStatus(account);
 
         if (account.getBalance().compareTo(amount) < 0) {
@@ -130,8 +130,8 @@ public class TransactionServiceImpl implements TransactionService {
             from = getAccountForUpdate(fromAccount);
         }
 
-        validateUserVerified(from.getUser());
-        validateUserVerified(to.getUser());
+        validateUserVerified(from.getUser(), "Unable to deposit money or Recieve Money. Please verify your account!");
+        validateUserVerified(to.getUser(), "You cannot send money to unverified user!");
         validateAccountStatus(from);
         validateAccountStatus(to);
 
@@ -202,14 +202,14 @@ public class TransactionServiceImpl implements TransactionService {
         }
     }
 
-    private void validateUserVerified(User user) {
+    private void validateUserVerified(User user, String customMessage) {
         // Use security context if user not provided (e.g., system actions)
         if (user == null) {
             user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         }
         assert user != null;
         if (!user.isVerified()) {
-            throw new UnverifiedUserException();
+            throw new UnverifiedUserException(customMessage != null ? customMessage : "Unable to deposit money or Recieve Money. Please verify your account!");
         }
     }
 

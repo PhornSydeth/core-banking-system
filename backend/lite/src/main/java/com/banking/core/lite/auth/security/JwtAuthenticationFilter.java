@@ -41,8 +41,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             "/api/v1/refresh",
             "/api/v1/sendOtp",
             "/api/v1/changePass",
-            "/api/v1/verifyIdentity"
-    );
+            "/api/v1/verifyIdentity");
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
@@ -52,8 +51,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain filterChain) throws ServletException, IOException {
+            HttpServletResponse response,
+            FilterChain filterChain) throws ServletException, IOException {
 
         String accessToken = extractCookie(request, "accessToken");
         String username = null;
@@ -85,9 +84,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private String extractCookie(HttpServletRequest request, String name) {
-        if (request.getCookies() == null) return null;
+        if (request.getCookies() == null)
+            return null;
         for (Cookie cookie : request.getCookies()) {
-            if (name.equalsIgnoreCase(cookie.getName())) return cookie.getValue();
+            if (name.equalsIgnoreCase(cookie.getName()))
+                return cookie.getValue();
         }
         return null;
     }

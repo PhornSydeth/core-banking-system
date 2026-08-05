@@ -1,11 +1,11 @@
 package com.banking.core.lite.common.exception;
 
 public class UnverifiedUserException extends BankingException {
-    public UnverifiedUserException(String status) {
-        super(403, "User not verified. Status: " + status);
+    public UnverifiedUserException(String message) {
+        super(403, message);
     }
-    
+
     public UnverifiedUserException() {
-        super(403, "User is not verified");
+        super(403, "Unable to deposit money or Recieve Money. Please verify your account!");
     }
 }

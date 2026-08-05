@@ -88,7 +88,7 @@ public class AuthService {
                     .revoked(false)
                     .build();
         }
-        publisher.publishEvent(new UserRegisterEvent(user.getId(),user.getEmail(),user.getUsername()));
+        publisher.publishEvent(new UserRegisterEvent(user.getId(), user.getEmail(), user.getUsername()));
         refreshTokenRepository.save(refreshToken);
         addCookie(response, "accessToken", accessToken, 15 * 60);
         addCookie(response, "refreshToken", newRefreshToken, 7 * 24 * 60 * 60);
@@ -110,8 +110,6 @@ public class AuthService {
         return new RegisterResponse(user.getUsername(), user.getEmail());
 
     }
-
-
 
     @Transactional
     public void login(LoginRequest request, HttpServletRequest httpRequest, HttpServletResponse response) {
@@ -153,7 +151,8 @@ public class AuthService {
         }
 
         // ── Step 4: authentication succeeded — build tokens ──────────────────────
-        User user = userRepository.findByEmail(request.email()).orElseThrow(()->new UserNotFoundException(request.email()));
+        User user = userRepository.findByEmail(request.email())
+                .orElseThrow(() -> new UserNotFoundException(request.email()));
 
         String accessToken = jwtService.generateAccessToken(user.getEmail());
 
@@ -292,7 +291,8 @@ public class AuthService {
                     .module(AuditModule.AUTH)
                     .action(AuditAction.USER_LOGOUT)
                     .performedBy(accessToken != null && jwtService.isTokenValid(accessToken)
-                            ? jwtService.extractUsername(accessToken) : "unknown")
+                            ? jwtService.extractUsername(accessToken)
+                            : "unknown")
                     .details("User logged out")
                     .success(true)
                     .build());
@@ -327,4 +327,3 @@ public class AuthService {
     }
 
 }
-

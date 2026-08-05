@@ -18,6 +18,7 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 
 import com.banking.core.lite.common.exception.AccountNotFoundException;
+import com.banking.core.lite.common.exception.UnverifiedUserException;
 import com.banking.core.lite.common.exception.UserNotFoundException;
 import java.math.BigDecimal;
 import java.util.List;
@@ -39,6 +40,10 @@ public class AccountServiceImpl implements AccountService {
         // Resolve the user from the JWT email — client NEVER supplies the userId
         User user = userRepository.findByEmail(authenticatedEmail)
                 .orElseThrow(() -> new UserNotFoundException(authenticatedEmail));
+
+        if (!user.isVerified()) {
+            throw new UnverifiedUserException("Unable to deposit money or Recieve Money. Please verify your account!");
+        }
 
         Account account = new Account();
         account.setUser(user);
