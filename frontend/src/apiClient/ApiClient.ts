@@ -1,20 +1,20 @@
 import axios from "axios";
 
-export const ApiClient=axios.create({
-     baseURL:import.meta.env.VITE_BACKEND_URL,
-     withCredentials:true
+export const ApiClient = axios.create({
+    baseURL: import.meta.env.VITE_BACKEND_URL,
+    withCredentials: true
 })
-let isRefreshing=false;
-let failedQueue:any=[];
-const processQueue=(error:any)=>{
-    failedQueue.forEach((prom:any)=>{
-        if(error){
+let isRefreshing = false;
+let failedQueue: any = [];
+const processQueue = (error: any) => {
+    failedQueue.forEach((prom: any) => {
+        if (error) {
             prom.reject(error);
-        }else{
+        } else {
             prom.resolve();
         }
     })
-    failedQueue=[];
+    failedQueue = [];
 }
 
 ApiClient.interceptors.response.use(
@@ -23,13 +23,13 @@ ApiClient.interceptors.response.use(
         const originalRequest = error.config;
         if (error.response && (error.response.status === 401 || error.response.status === 403) && !originalRequest._retry) {
             originalRequest._retry = true;
-            if(isRefreshing){
-                return new Promise((resolve,reject)=>{
-                    failedQueue.push({resolve,reject});
+            if (isRefreshing) {
+                return new Promise((resolve, reject) => {
+                    failedQueue.push({ resolve, reject });
                 }
                 )
-                .then(()=>ApiClient(originalRequest))
-                .catch((err)=>Promise.reject(err));
+                    .then(() => ApiClient(originalRequest))
+                    .catch((err) => Promise.reject(err));
             }
             originalRequest._retry = true;
             isRefreshing = true;

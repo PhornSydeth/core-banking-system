@@ -1,12 +1,12 @@
-import {ApiClient} from "../apiClient/ApiClient.ts";
-type RegisterRequest={
-    username:string,
-    email:string,
-    password:string,
+import { ApiClient } from "../apiClient/ApiClient.ts";
+type RegisterRequest = {
+    username: string,
+    email: string,
+    password: string,
 }
-type LoginRequest={
-    email:string,
-    password:string,
+type LoginRequest = {
+    email: string,
+    password: string,
 }
 
 export interface AccountResponse {
@@ -35,37 +35,37 @@ export interface TransactionResponse {
     initiatedBy: string;
 }
 
-export const AuthService={
-    register: async (data:RegisterRequest)=>{
+export const AuthService = {
+    register: async (data: RegisterRequest) => {
         try {
             const response = await ApiClient.post("/api/v1/register", data, { withCredentials: true });
             return response.data;
-        }catch (error :any){
+        } catch (error: any) {
             throw error.response?.data || "Register failed";
         }
     },
-    login: async (data:LoginRequest)=>{
+    login: async (data: LoginRequest) => {
         try {
             const response = await ApiClient.post("/api/v1/login", data, { withCredentials: true });
             return response.data;
-        }catch (error :any){
+        } catch (error: any) {
             throw error.response?.data || "Login failed";
         }
     },
-    getCurrentUser: async ()=>{
-        try{
-            const response=await ApiClient.get("/test/me", { withCredentials: true });
+    getCurrentUser: async () => {
+        try {
+            const response = await ApiClient.get("/test/me", { withCredentials: true });
             return response.data;
-        }catch(error:any){
+        } catch (error: any) {
             throw error.response?.data || "Unable to get current user";
         }
-},
-    logout:async()=>{
-        try{
-            const resposne=await ApiClient.post("/api/v1/logout", { withCredentials: true });
+    },
+    logout: async () => {
+        try {
+            const resposne = await ApiClient.post("/api/v1/logout", { withCredentials: true });
             return resposne.data;
 
-        }catch(error:any){
+        } catch (error: any) {
             throw error.response?.data || "Logout failed";
         }
     },
@@ -113,23 +113,23 @@ export const AuthService={
             throw error.response?.data || "Transfer failed";
         }
     },
-    deposit:async (accountNumber:string,amount:number):Promise<string>=>{
-          try{
-            const response=await ApiClient.post(`/transactions/deposit`,{
+    deposit: async (accountNumber: string, amount: number): Promise<string> => {
+        try {
+            const response = await ApiClient.post(`/transactions/deposit`, {
                 accountNumber,
                 amount
-            },{ withCredentials: true });
+            }, { withCredentials: true });
             return response.data;
-          }catch(error:any){
-                throw error.response?.data || "Deposit failed";
-          }
+        } catch (error: any) {
+            throw error.response?.data || "Deposit failed";
+        }
     },
-    getAccountByNumber:async(accountNumber:string):Promise<AccountResponse>=>{
-        try{
-            const response=await ApiClient.get(`/accounts/${accountNumber}`, { withCredentials: true });
+    getAccountByNumber: async (accountNumber: string): Promise<AccountResponse> => {
+        try {
+            const response = await ApiClient.get(`/accounts/${accountNumber}`, { withCredentials: true });
             return response.data;
 
-        }catch(error:any){
+        } catch (error: any) {
             throw error.response?.data || "Failed to fetch account details";
         }
 

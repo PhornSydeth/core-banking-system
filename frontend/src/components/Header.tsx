@@ -75,7 +75,7 @@ const Header: React.FC = () => {
                     <div className="flex items-center space-x-4">
                         {user ? (
                             <div className="relative">
-                                <button 
+                                <button
                                     onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
                                     className="flex items-center gap-2 focus:outline-none"
                                 >
@@ -85,7 +85,7 @@ const Header: React.FC = () => {
                                     <span className="hidden md:block font-medium text-gray-700">{user.username}</span>
                                     <svg className={`w-4 h-4 text-gray-500 transition-transform ${isProfileMenuOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" /></svg>
                                 </button>
-                                
+
                                 {/* Profile Dropdown */}
                                 {isProfileMenuOpen && (
                                     <>
@@ -134,7 +134,7 @@ const Header: React.FC = () => {
                                                 </a>
                                             </div>
                                             <div className="border-t border-gray-100 py-1">
-                                                <button 
+                                                <button
                                                     onClick={() => { setIsProfileMenuOpen(false); setShowLogoutConfirm(true); }}
                                                     className="flex items-center w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
                                                 >
@@ -155,7 +155,7 @@ const Header: React.FC = () => {
                             </>
                         )}
                         {/* Mobile menu button */}
-                        <button 
+                        <button
                             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                             className="md:hidden p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500"
                         >
@@ -183,7 +183,7 @@ const Header: React.FC = () => {
                         <Link to="/about" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-3 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50">About Us</Link>
                         <Link to="/support" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-3 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50">Support</Link>
                         <div className="h-px bg-gray-100 my-3"></div>
-                        
+
                         {user ? (
                             <div className="mt-2">
                                 <div className="px-3 py-4 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 mb-3 shadow-inner">
@@ -248,13 +248,13 @@ const Header: React.FC = () => {
                         <h3 className="text-xl font-bold text-center text-gray-900 mb-2">Sign Out</h3>
                         <p className="text-center text-sm text-gray-500 mb-6">Are you sure you want to sign out of your CoreBanking Lite account?</p>
                         <div className="flex space-x-3">
-                            <button 
+                            <button
                                 onClick={() => setShowLogoutConfirm(false)}
                                 className="flex-1 py-2.5 px-4 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 font-semibold rounded-xl transition-colors shadow-sm"
                             >
                                 Cancel
                             </button>
-                            <button 
+                            <button
                                 onClick={handleLogoutConfirm}
                                 className="flex-1 py-2.5 px-4 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl shadow-md transition-colors"
                             >

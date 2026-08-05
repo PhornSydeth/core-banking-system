@@ -5,12 +5,13 @@ import Header from "../components/Header.tsx";
 import Footer from "../components/Footer.tsx";
 import TransferModal from "../components/TransferModal.tsx";
 import DepositModal from "../components/DepositModal.tsx";
+import OtpVerificationModal from "../components/OtpVerificationModal.tsx";
 import { AuthService, type AccountResponse } from "../service/authService.ts";
 import { extractErrorMessage } from "../utils/errorHandler.ts";
 
 const Dashboard: React.FC = () => {
     // @ts-ignore
-    const { user, loading } = useAuth();
+    const { user, loading, refreshUser } = useAuth();
     const navigate = useNavigate();
     const [accounts, setAccounts] = useState<AccountResponse[]>([]);
     const [accountsLoading, setAccountsLoading] = useState(false);
@@ -18,6 +19,8 @@ const Dashboard: React.FC = () => {
     const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
     const [isDepositModalOpen, setIsDepositModalOpen] = useState(false);
     const [selectedAccount, setSelectedAccount] = useState<string | null>(null);
+    const [showVerifyBanner, setShowVerifyBanner] = useState(false);
+    const [showOtpModal, setShowOtpModal] = useState(false);
 
     const refreshAccountData = async () => {
         if (!user || !user.userId) return;
@@ -38,8 +41,17 @@ const Dashboard: React.FC = () => {
     useEffect(() => {
         if (user && user.userId) {
             refreshAccountData();
+            setShowVerifyBanner(!user.verified);
         }
     }, [user]);
+
+    const handleVerifySuccess = async () => {
+        setShowOtpModal(false);
+        setShowVerifyBanner(false);
+        try {
+            await refreshUser();
+        } catch (_) {}
+    };
 
     const getTotalBalance = (): number => {
         return accounts.reduce((sum, account) => sum + Number(account.balance), 0);
@@ -77,6 +89,43 @@ const Dashboard: React.FC = () => {
                             <p className="text-blue-200 text-lg">Here's an overview of your CoreBanking Lite account.</p>
                         </div>
                     </div>
+
+                    {/* Unverified Account Warning Banner */}
+                    {showVerifyBanner && (
+                        <div className="bg-amber-50 border-b border-amber-200 px-8 py-4 flex items-start sm:items-center justify-between gap-4 flex-wrap">
+                            <div className="flex items-center gap-3">
+                                <div className="flex-shrink-0 w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center">
+                                    <svg className="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p className="text-sm font-bold text-amber-800">Account Not Verified</p>
+                                    <p className="text-sm text-amber-700">You must verify your account before depositing or transferring money.</p>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-3 ml-13">
+                                <button
+                                    onClick={() => setShowOtpModal(true)}
+                                    className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold px-4 py-2 rounded-xl transition-colors shadow-sm"
+                                >
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    Verify Now
+                                </button>
+                                <button
+                                    onClick={() => setShowVerifyBanner(false)}
+                                    className="text-amber-500 hover:text-amber-700 transition-colors"
+                                    aria-label="Dismiss"
+                                >
+                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    )}
 
                     {/* Dashboard Content */}
                     <div className="p-8">
@@ -223,12 +272,14 @@ const Dashboard: React.FC = () => {
                 {/* Deposit Modal */}
                 <DepositModal
                     isOpen={isDepositModalOpen}
+                    userEmail={user?.email || ""}
                     onClose={() => setIsDepositModalOpen(false)}
                     onSuccess={async () => {
                         setIsDepositModalOpen(false);
                         await refreshAccountData();
                         navigate("/transactions", { replace: true });
                     }}
+                    onVerifySuccess={handleVerifySuccess}
                 />
 
                 {/* Transfer Modal */}
@@ -236,6 +287,7 @@ const Dashboard: React.FC = () => {
                     <TransferModal
                         isOpen={isTransferModalOpen}
                         accountNumber={selectedAccount}
+                        userEmail={user?.email || ""}
                         onClose={() => {
                             setIsTransferModalOpen(false);
                             setSelectedAccount(null);
@@ -246,8 +298,17 @@ const Dashboard: React.FC = () => {
                             await refreshAccountData();
                             navigate("/transactions", { replace: true });
                         }}
+                        onVerifySuccess={handleVerifySuccess}
                     />
                 )}
+
+                {/* OTP Verification Modal — opened from the dashboard warning banner */}
+                <OtpVerificationModal
+                    isOpen={showOtpModal}
+                    userEmail={user?.email || ""}
+                    onClose={() => setShowOtpModal(false)}
+                    onVerifySuccess={handleVerifySuccess}
+                />
             </main>
             <Footer />
         </div>
