@@ -20,7 +20,7 @@ const TransferModal: React.FC<TransferModalProps> = ({ isOpen, accountNumber, us
     const [amount, setAmount] = useState("");
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [isVerifyError, setIsVerifyError] = useState(false);
+    const [verificationReason, setVerificationReason] = useState<"self" | "recipient" | null>(null);
     const [success, setSuccess] = useState(false);
     const [showOtpModal, setShowOtpModal] = useState(false);
 
@@ -28,14 +28,14 @@ const TransferModal: React.FC<TransferModalProps> = ({ isOpen, accountNumber, us
         setReceiverAccount("");
         setAmount("");
         setError(null);
-        setIsVerifyError(false);
+        setVerificationReason(null);
         setSuccess(false);
         setIsLoading(false);
     };
 
     const handleVerifySuccess = async () => {
         setShowOtpModal(false);
-        setIsVerifyError(false);
+        setVerificationReason(null);
         setError(null);
         if (onVerifySuccess) onVerifySuccess();
     };
@@ -96,17 +96,24 @@ const TransferModal: React.FC<TransferModalProps> = ({ isOpen, accountNumber, us
 
         setIsLoading(true);
         setError(null);
-        setIsVerifyError(false);
+        setVerificationReason(null);
 
         try {
             await AuthService.transfer(accountNumber, receiverAccount.trim(), parseFloat(amount));
             setSuccess(true);
         } catch (err: any) {
             const errorMsg = extractErrorMessage(err, "Transfer failed");
-            if (isVerificationError(errorMsg)) {
-                setIsVerifyError(true);
+            const normalizedError = errorMsg.toLowerCase();
+
+            if (normalizedError.includes("unverified")) {
+                setVerificationReason("recipient");
+                setError("You cannot sending money to unverified user");
+            } else if (isVerificationError(errorMsg)) {
+                setVerificationReason("self");
+                setError("You need to verify account before recieving money or transfer money");
+            } else {
+                setError(errorMsg);
             }
-            setError(errorMsg);
         } finally {
             setIsLoading(false);
         }
@@ -197,7 +204,7 @@ const TransferModal: React.FC<TransferModalProps> = ({ isOpen, accountNumber, us
                             </div>
 
                             {/* Verification Error Banner */}
-                            {isVerifyError && (
+                            {verificationReason === "self" && (
                                 <div className="mb-5 bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
                                     <div className="flex-shrink-0 mt-0.5">
                                         <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center">
@@ -222,8 +229,24 @@ const TransferModal: React.FC<TransferModalProps> = ({ isOpen, accountNumber, us
                                 </div>
                             )}
 
+                            {verificationReason === "recipient" && (
+                                <div className="mb-5 bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
+                                    <div className="flex-shrink-0 mt-0.5">
+                                        <div className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center">
+                                            <svg className="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <p className="text-sm font-bold text-red-800">Transfer Not Allowed</p>
+                                        <p className="text-sm text-red-700 mt-0.5">{error}</p>
+                                    </div>
+                                </div>
+                            )}
+
                             {/* Generic Error Message */}
-                            {error && !isVerifyError && (
+                            {error && !verificationReason && (
                                 <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3">
                                     <svg className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
