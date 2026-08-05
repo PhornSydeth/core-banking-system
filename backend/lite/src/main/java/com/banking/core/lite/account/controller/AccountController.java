@@ -58,9 +58,5 @@ public class AccountController {
         accountService.blockAccount(accountNumber);
         return ResponseEntity.noContent().build();
     }
-    public ResponseEntity<Boolean> isAccountVerified(@PathVariable String accountNumber){
-       boolean isVerified= accountService.isAccountVerified();
-        return ResponseEntity.ok(isVerified);
-    }
 }
 
