@@ -2,7 +2,8 @@ import axios from "axios";
 
 export const ApiClient = axios.create({
     baseURL: import.meta.env.VITE_BACKEND_URL,
-    withCredentials: true
+    withCredentials: true,
+    timeout: 60000,
 })
 let isRefreshing = false;
 let failedQueue: any = [];
